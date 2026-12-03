@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+<style>
+.up{opacity:0;animation:up .7s ease-out forwards}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:bar 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes bar{to{transform:scaleX(1)}}
+.o1{animation:o1 12s ease-in-out infinite}.o2{animation:o2 14s ease-in-out infinite}
+@keyframes o1{50%{transform:translate(120px,40px)}}
+@keyframes o2{50%{transform:translate(-140px,-30px)}}
+.pu{animation:pu 2.4s ease-in-out infinite}@keyframes pu{50%{opacity:.15}}
+</style>
+<defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+<clipPath id="cc"><rect x="1" y="1" width="898" height="268" rx="20"/></clipPath></defs>
+<rect x="1" y="1" width="898" height="268" rx="20" fill="#0a0f1a" stroke="#1e3a8a"/>
+<g clip-path="url(#cc)">
+<ellipse class="o1" cx="220" cy="40" rx="160" ry="60" fill="#2563eb" opacity=".35" filter="url(#bl)"/>
+<ellipse class="o2" cx="700" cy="230" rx="180" ry="60" fill="#7c3aed" opacity=".3" filter="url(#bl)"/>
+<ellipse class="o1" cx="620" cy="60" rx="120" ry="50" fill="#16a34a" opacity=".18" filter="url(#bl)"/>
+</g>
+<rect x="24" y="22" width="852" height="226" rx="16" fill="none" stroke="#1e40af" stroke-opacity=".5"/>
+<text x="50" y="62" fill="#f3f4f6" font-size="26" font-weight="800">Profile Signal</text>
+<text x="50" y="84" fill="#9ca3af" font-size="12" font-weight="600">Live GitHub stats, updated daily</text>
+<circle class="pu" cx="840" cy="52" r="5" fill="#60a5fa"/>
+<g class="up" style="animation-delay:0.20s">
+<rect x="50" y="100" width="190" height="120" rx="16" fill="#0b1220" stroke="#1e40af" stroke-opacity=".6"/>
+<text x="70" y="130" fill="#9ca3af" font-size="13" font-weight="600">Stars</text>
+<text x="70" y="174" fill="#60a5fa" font-size="34" font-weight="800">0</text>
+<rect x="70" y="194" width="150" height="5" rx="2.5" fill="#1f2937"/>
+<rect class="bar" style="animation-delay:0.50s" x="70" y="194" width="9.0" height="5" rx="2.5" fill="#60a5fa"/>
+</g><g class="up" style="animation-delay:0.32s">
+<rect x="255" y="100" width="190" height="120" rx="16" fill="#0b1220" stroke="#1e40af" stroke-opacity=".6"/>
+<text x="275" y="130" fill="#9ca3af" font-size="13" font-weight="600">Contributions</text>
+<text x="275" y="174" fill="#22d3ee" font-size="34" font-weight="800">6</text>
+<rect x="275" y="194" width="150" height="5" rx="2.5" fill="#1f2937"/>
+<rect class="bar" style="animation-delay:0.62s" x="275" y="194" width="9.0" height="5" rx="2.5" fill="#22d3ee"/>
+</g><g class="up" style="animation-delay:0.44s">
+<rect x="460" y="100" width="190" height="120" rx="16" fill="#0b1220" stroke="#1e40af" stroke-opacity=".6"/>
+<text x="480" y="130" fill="#9ca3af" font-size="13" font-weight="600">Repos</text>
+<text x="480" y="174" fill="#a78bfa" font-size="34" font-weight="800">1</text>
+<rect x="480" y="194" width="150" height="5" rx="2.5" fill="#1f2937"/>
+<rect class="bar" style="animation-delay:0.74s" x="480" y="194" width="9.0" height="5" rx="2.5" fill="#a78bfa"/>
+</g><g class="up" style="animation-delay:0.56s">
+<rect x="665" y="100" width="190" height="120" rx="16" fill="#0b1220" stroke="#1e40af" stroke-opacity=".6"/>
+<text x="685" y="130" fill="#9ca3af" font-size="13" font-weight="600">Followers</text>
+<text x="685" y="174" fill="#4ade80" font-size="34" font-weight="800">0</text>
+<rect x="685" y="194" width="150" height="5" rx="2.5" fill="#1f2937"/>
+<rect class="bar" style="animation-delay:0.86s" x="685" y="194" width="9.0" height="5" rx="2.5" fill="#4ade80"/>
+</g>
+</svg>

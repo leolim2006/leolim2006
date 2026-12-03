@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="110" viewBox="0 0 900 110" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+<style>
+.sh{animation:sh 3s linear infinite}@keyframes sh{from{transform:translateX(-200px)}to{transform:translateX(200px)}}
+.fl{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-3px)}}
+</style>
+<defs>
+<linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="pc"><rect x="335" y="34" width="230" height="42" rx="21"/></clipPath>
+</defs>
+<rect x="1" y="1" width="898" height="108" rx="20" fill="#0a0f1a" stroke="#1e3a8a"/>
+<g class="fl">
+<rect x="335" y="34" width="230" height="42" rx="21" fill="#0d1117" stroke="#9ca3af"/>
+<g clip-path="url(#pc)"><rect class="sh" x="400" y="34" width="100" height="42" fill="url(#sg)"/></g>
+<circle cx="362" cy="55" r="13" fill="#21262d"/>
+<text x="362" y="60" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">G</text>
+<text x="386" y="50" fill="#9ca3af" font-size="10" font-weight="600">GitHub</text>
+<text x="386" y="66" fill="#fff" font-size="13" font-weight="800">@leolim2006</text>
+</g>
+</svg>
