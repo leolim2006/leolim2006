@@ -270,74 +270,51 @@ def space():
     open(f"{OUT}/space.svg", "w").write(svg)
 
 
-# ---------- 3. profile signal stats ----------
-def signal():
-    W, H = 900, 270
-    tiles = [("Stars", D["stars"], "#60a5fa", 50), ("Contributions", D["contributions"], "#22d3ee", 500),
-             ("Repos", D["repos"], "#a78bfa", 30), ("Followers", D["followers"], "#4ade80", 50)]
-    body = ""
-    for k, (label, val, col, cap) in enumerate(tiles):
-        x = 50 + k * 205
-        frac = max(.06, min(1, val / cap))
-        body += f'''<g class="up" style="animation-delay:{.2 + k * .12:.2f}s">
-<rect x="{x}" y="100" width="190" height="120" rx="16" fill="#0b1220" stroke="#1e40af" stroke-opacity=".6"/>
-<text x="{x + 20}" y="130" fill="#9ca3af" font-size="13" font-weight="600">{label}</text>
-<text x="{x + 20}" y="174" fill="{col}" font-size="34" font-weight="800">{val}</text>
-<rect x="{x + 20}" y="194" width="150" height="5" rx="2.5" fill="#1f2937"/>
-<rect class="bar" style="animation-delay:{.5 + k * .12:.2f}s" x="{x + 20}" y="194" width="{150 * frac:.1f}" height="5" rx="2.5" fill="{col}"/>
-</g>'''
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {SANS}>
-<style>
-.up{{opacity:0;animation:up .7s ease-out forwards}}
-@keyframes up{{from{{opacity:0;transform:translateY(10px)}}to{{opacity:1;transform:none}}}}
-.bar{{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:bar 1.4s cubic-bezier(.2,.8,.2,1) forwards}}
-@keyframes bar{{to{{transform:scaleX(1)}}}}
-.o1{{animation:o1 12s ease-in-out infinite}}.o2{{animation:o2 14s ease-in-out infinite}}
-@keyframes o1{{50%{{transform:translate(120px,40px)}}}}
-@keyframes o2{{50%{{transform:translate(-140px,-30px)}}}}
-.pu{{animation:pu 2.4s ease-in-out infinite}}@keyframes pu{{50%{{opacity:.15}}}}
-</style>
-<defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
-<clipPath id="cc"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20"/></clipPath></defs>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20" fill="#0a0f1a" stroke="#1e3a8a"/>
-<g clip-path="url(#cc)">
-<ellipse class="o1" cx="220" cy="40" rx="160" ry="60" fill="#2563eb" opacity=".35" filter="url(#bl)"/>
-<ellipse class="o2" cx="700" cy="230" rx="180" ry="60" fill="#7c3aed" opacity=".3" filter="url(#bl)"/>
-<ellipse class="o1" cx="620" cy="60" rx="120" ry="50" fill="#16a34a" opacity=".18" filter="url(#bl)"/>
-</g>
-<rect x="24" y="22" width="{W - 48}" height="{H - 44}" rx="16" fill="none" stroke="#1e40af" stroke-opacity=".5"/>
-<text x="50" y="62" fill="#f3f4f6" font-size="26" font-weight="800">Profile Signal</text>
-<text x="50" y="84" fill="#9ca3af" font-size="12" font-weight="600">Live GitHub stats, updated daily</text>
-<circle class="pu" cx="{W - 60}" cy="52" r="5" fill="#60a5fa"/>
-{body}
-</svg>'''
-    open(f"{OUT}/signal.svg", "w").write(svg)
+# ---------- 3. social tiles (one file each, so each can have its own link) ----------
+SOCIALS = [
+    # file, platform, handle, brand colour, icon text
+    ("social-github", "GitHub", "@leolim2006", "#e6edf3", "GH"),
+    ("social-linkedin", "LinkedIn", "Leo Lim", "#0a66c2", "in"),
+    ("social-discord", "Discord", "leolim2006", "#5865f2", "DC"),
+]
 
 
-# ---------- 4. github pill ----------
-def pill():
-    W, H = 900, 110
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {SANS}>
+def socials():
+    W, H = 300, 110
+    for k, (name, platform, handle, col, icon) in enumerate(SOCIALS):
+        icon_fill = "#0d1117" if col == "#e6edf3" else "#fff"
+        svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {SANS}>
 <style>
-.sh{{animation:sh 3s linear infinite}}@keyframes sh{{from{{transform:translateX(-200px)}}to{{transform:translateX(200px)}}}}
-.fl{{animation:fl 3s ease-in-out infinite}}@keyframes fl{{50%{{transform:translateY(-3px)}}}}
+.glow{{animation:glow 7s ease-in-out infinite;animation-delay:-{k * 2}s}}
+@keyframes glow{{50%{{transform:translate(150px,10px)}}}}
+.sh{{animation:sh 3.5s linear infinite;animation-delay:{k * .6:.1f}s}}
+@keyframes sh{{from{{transform:translateX(-120px)}}to{{transform:translateX({W + 40}px)}}}}
+.ic{{animation:fl 3s ease-in-out infinite;animation-delay:{k * .4:.1f}s}}
+@keyframes fl{{50%{{transform:translateY(-3px)}}}}
+.ar{{animation:ar 1.6s ease-in-out infinite}}
+@keyframes ar{{50%{{transform:translate(3px,-3px);opacity:.5}}}}
+.ring{{transform-origin:46px 55px;animation:ring 2.4s ease-out infinite;animation-delay:{k * .5:.1f}s}}
+@keyframes ring{{from{{transform:scale(1);opacity:.7}}to{{transform:scale(1.6);opacity:0}}}}
 </style>
 <defs>
-<linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="pc"><rect x="335" y="34" width="230" height="42" rx="21"/></clipPath>
+<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cc"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18"/></clipPath>
 </defs>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20" fill="#0a0f1a" stroke="#1e3a8a"/>
-<g class="fl">
-<rect x="335" y="34" width="230" height="42" rx="21" fill="#0d1117" stroke="#9ca3af"/>
-<g clip-path="url(#pc)"><rect class="sh" x="400" y="34" width="100" height="42" fill="url(#sg)"/></g>
-<circle cx="362" cy="55" r="13" fill="#21262d"/>
-<text x="362" y="60" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">G</text>
-<text x="386" y="50" fill="#9ca3af" font-size="10" font-weight="600">GitHub</text>
-<text x="386" y="66" fill="#fff" font-size="13" font-weight="800">@{USER}</text>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="#0a0f1a" stroke="#1e3a8a"/>
+<g clip-path="url(#cc)">
+<ellipse class="glow" cx="40" cy="55" rx="70" ry="40" fill="{col}" opacity=".35" filter="url(#bl)"/>
+<rect class="sh" x="0" y="0" width="80" height="{H}" fill="url(#sg)" transform="skewX(-20)"/>
 </g>
+<circle class="ring" cx="46" cy="55" r="22" fill="none" stroke="{col}" stroke-width="2"/>
+<g class="ic"><circle cx="46" cy="55" r="22" fill="{col}"/>
+<text x="46" y="61" fill="{icon_fill}" font-size="16" font-weight="800" text-anchor="middle">{icon}</text></g>
+<text x="84" y="48" fill="#9ca3af" font-size="12" font-weight="600">{platform}</text>
+<text x="84" y="72" fill="#f3f4f6" font-size="18" font-weight="800">{handle}</text>
+<g class="ar"><path d="M262 62 L274 50 M266 50 H274 V58" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/></g>
 </svg>'''
-    open(f"{OUT}/github.svg", "w").write(svg)
+        open(f"{OUT}/{name}.svg", "w").write(svg)
 
 
-hero(); space(); signal(); pill()
+hero(); space(); socials()
 print("cards written to", OUT)
