@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribution Shooter · leolim2006</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #060b16; color: #e6edf3;
+    font-family: 'Courier New', Consolas, monospace; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  canvas { width: min(96vw, 1100px); aspect-ratio: 900 / 330; border: 1px solid #1e3a5f;
+    border-radius: 18px; background: #0d1117; touch-action: none; cursor: crosshair; }
+  .hud { width: min(96vw, 1100px); display: flex; justify-content: space-between; font-size: 14px;
+    letter-spacing: 2px; color: #7d8590; }
+  .hud b { color: #38bdf8; }
+  .help { font-size: 12px; color: #484f58; text-align: center; }
+  a { color: #38bdf8; }
+</style>
+</head>
+<body>
+<div class="hud"><span>SCORE <b id="score">0</b></span><span>BEST <b id="best">0</b></span><span>WAVE <b id="wave">1</b></span></div>
+<canvas id="c" width="900" height="330"></canvas>
+<div class="help">Move: ← → or A D, mouse or finger · Shoot: Space, click or tap · Don't let the grid fill up<br>
+<a href="https://github.com/leolim2006">back to github.com/leolim2006</a></div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 900, H = 330, COLS = 53, ROWS = 7, PITCH = 16, CELL = 12, X0 = 26, Y0 = 24, SHIP_Y = 280;
+const COLORS = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'];
+const $ = id => document.getElementById(id);
+let best = 0;
+try { best = +localStorage.getItem('cs-best') || 0; } catch (e) {}
+$('best').textContent = best;
+
+let grid, ship, bullets, sparks, score, wave, spawnTimer, spawnEvery, cooldown, over, stars, keys = {};
+
+function reset(seed) {
+  grid = Array.from({ length: COLS }, () => Array(ROWS).fill(0));
+  if (seed) seed.slice(-COLS).forEach((wk, i) => wk.forEach((c, j) => {
+    grid[i][j] = c === 0 ? 0 : c < 3 ? 1 : c < 6 ? 2 : c < 10 ? 3 : 4;
+  }));
+  ship = { x: W / 2, vx: 0 };
+  bullets = []; sparks = []; score = 0; wave = 1;
+  spawnEvery = 0.55; spawnTimer = 0; cooldown = 0; over = false;
+  stars = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.4 + .3, p: Math.random() * 6 }));
+  $('score').textContent = 0; $('wave').textContent = 1;
+}
+
+let seedData = null;
+fetch('assets/contrib.json').then(r => r.json()).then(d => { seedData = d.weeks; reset(seedData); }).catch(() => reset(null));
+reset(null);
+
+function spawn() {
+  // drop several new squares at once; more per spawn as the waves go up
+  const count = 2 + Math.floor(wave / 2);
+  for (let n = 0; n < count; n++) {
+    const i = Math.floor(Math.random() * COLS), j = Math.floor(Math.random() * ROWS);
+    if (grid[i][j] < 4) grid[i][j] = Math.min(4, grid[i][j] + 1 + (Math.random() < .3 ? 1 : 0));
+  }
+}
+
+function fire() {
+  if (over) { reset(seedData); return; }
+  if (cooldown > 0) return;
+  bullets.push({ x: ship.x, y: SHIP_Y - 18 });
+  cooldown = 0.12;
+}
+
+function filled() { let f = 0; for (const col of grid) for (const v of col) if (v) f++; return f; }
+
+addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); fire(); }
+  if (e.key.toLowerCase() === 'r' && over) reset(seedData);
+});
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+function toCanvasX(clientX) { const r = cv.getBoundingClientRect(); return (clientX - r.left) / r.width * W; }
+cv.addEventListener('mousemove', e => ship.target = toCanvasX(e.clientX));
+cv.addEventListener('mousedown', e => { ship.target = toCanvasX(e.clientX); fire(); });
+cv.addEventListener('touchstart', e => { e.preventDefault(); ship.target = toCanvasX(e.touches[0].clientX); fire(); }, { passive: false });
+cv.addEventListener('touchmove', e => { e.preventDefault(); ship.target = toCanvasX(e.touches[0].clientX); }, { passive: false });
+
+function boom(x, y, color) {
+  for (let k = 0; k < 14; k++) {
+    const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 140;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .5, color });
+  }
+}
+
+function update(dt) {
+  for (const s of stars) s.p += dt * 2;
+  if (over) return;
+  const left = +!!(keys['arrowleft'] || keys['a']), right = +!!(keys['arrowright'] || keys['d']);
+  if (left || right) { ship.target = undefined; ship.x += (right - left) * 520 * dt; }
+  else if (ship.target !== undefined) ship.x += (ship.target - ship.x) * Math.min(1, dt * 12);
+  ship.x = Math.max(20, Math.min(W - 20, ship.x));
+  if (keys[' '] ) fire();
+  cooldown -= dt;
+
+  for (const b of bullets) {
+    b.y -= 620 * dt;
+    const i = Math.floor((b.x - X0) / PITCH);
+    if (i < 0 || i >= COLS || (b.x - X0) % PITCH > CELL) continue;
+    // bullet hits the lowest square in its column first
+    for (let j = ROWS - 1; j >= 0; j--) {
+      const cy = Y0 + j * PITCH;
+      if (grid[i][j] && b.y <= cy + CELL && b.y >= cy - 8) {
+        boom(X0 + i * PITCH + CELL / 2, cy + CELL / 2, COLORS[grid[i][j]]);
+        grid[i][j]--; b.dead = true;
+        score += 10; $('score').textContent = score;
+        if (score > best) { best = score; $('best').textContent = best; try { localStorage.setItem('cs-best', best); } catch (e) {} }
+        break;
+      }
+    }
+  }
+  bullets = bullets.filter(b => !b.dead && b.y > -10);
+  for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 200 * dt; s.life -= dt; }
+  sparks = sparks.filter(s => s.life > 0);
+
+  spawnTimer += dt;
+  if (spawnTimer >= spawnEvery) { spawnTimer = 0; spawn(); }
+  const w = 1 + Math.floor(score / 300);
+  if (w !== wave) { wave = w; spawnEvery = Math.max(0.15, 0.55 - wave * 0.04); $('wave').textContent = wave; }
+  if (filled() > COLS * ROWS * 0.6) over = true;
+}
+
+function draw(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) { ctx.globalAlpha = .2 + .8 * Math.abs(Math.sin(s.p)); ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, s.s, s.s); }
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) {
+    ctx.fillStyle = COLORS[grid[i][j]];
+    ctx.beginPath(); ctx.roundRect(X0 + i * PITCH, Y0 + j * PITCH, CELL, CELL, 2); ctx.fill();
+  }
+  const fill = filled() / (COLS * ROWS * 0.6);
+  ctx.fillStyle = '#1f2937'; ctx.fillRect(X0, 145, COLS * PITCH - 4, 4);
+  ctx.fillStyle = fill > .75 ? '#f87171' : '#38bdf8'; ctx.fillRect(X0, 145, (COLS * PITCH - 4) * Math.min(1, fill), 4);
+
+  ctx.fillStyle = '#67e8f9';
+  for (const b of bullets) { ctx.beginPath(); ctx.roundRect(b.x - 1.5, b.y, 3, 9, 1.5); ctx.fill(); }
+  for (const s of sparks) { ctx.globalAlpha = s.life * 2; ctx.fillStyle = s.color === COLORS[0] ? '#fde047' : s.color; ctx.fillRect(s.x, s.y, 3, 3); }
+  ctx.globalAlpha = 1;
+
+  ctx.save(); ctx.translate(ship.x, SHIP_Y);
+  ctx.fillStyle = '#f97316'; const f = 10 + Math.sin(t / 40) * 4;
+  ctx.beginPath(); ctx.moveTo(-5, 14); ctx.lineTo(0, 14 + f); ctx.lineTo(5, 14); ctx.fill();
+  ctx.fillStyle = '#1d4ed8';
+  ctx.beginPath(); ctx.moveTo(-10, 10); ctx.lineTo(-16, 16); ctx.lineTo(-6, 8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10, 10); ctx.lineTo(16, 16); ctx.lineTo(6, 8); ctx.fill();
+  ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#93c5fd';
+  ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(10, 10); ctx.lineTo(4, 7); ctx.lineTo(0, 14); ctx.lineTo(-4, 7); ctx.lineTo(-10, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(0, -4, 2.6, 0, 7); ctx.fill();
+  ctx.restore();
+
+  if (over) {
+    ctx.fillStyle = 'rgba(6,11,22,.75)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'center';
+    ctx.font = 'bold 34px Courier New'; ctx.fillText('GRID FULL', W / 2, 150);
+    ctx.font = '16px Courier New'; ctx.fillText(`Score ${score} · press R, Space or tap to play again`, W / 2, 185);
+    ctx.textAlign = 'left';
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt); draw(now); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
