@@ -546,29 +546,5 @@ def pinned():
             open("README.md", "w").write(md)
 
 
-# ---------- 7. music visualizer strip (sits under the Spotify card) ----------
-def visualizer():
-    W, H, n = 900, 70, 110
-    rnd = random.Random(9)
-    gap = (W - 60) / n
-    bars, css = "", []
-    for i in range(n):
-        dur = rnd.randint(320, 620)
-        css.append(f".v{i}{{animation-duration:{dur}ms;animation-delay:-{rnd.randint(0, 600)}ms}}")
-        bars += f'<rect class="b v{i}" x="{30 + i * gap:.1f}" y="10" width="{gap * .55:.1f}" height="50" rx="1.5" fill="url(#g)"/>'
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-<style>
-.b{{transform-box:fill-box;transform-origin:bottom;animation:sound ease-in-out infinite alternate}}
-@keyframes sound{{0%{{transform:scaleY(.08);opacity:.35}}100%{{transform:scaleY(1);opacity:1}}}}
-{"".join(css)}
-</style>
-<defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1db954"/><stop offset="1" stop-color="#53b14f" stop-opacity=".5"/></linearGradient></defs>
-<rect width="{W}" height="{H}" rx="14" fill="#121212"/>
-{bars}
-</svg>'''
-    open(f"{OUT}/visualizer.svg", "w").write(svg)
-
-
-visualizer()
 hero(); space(); socials(); calendar(); languages(); pinned()
 print("cards written to", OUT)
