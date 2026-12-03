@@ -20,13 +20,28 @@ I like building things I can use myself. Most of my projects are Python desktop 
   <img src="https://skillicons.dev/icons?i=python,java,cs,php,js,html,css,dotnet,mysql,sqlite,aws,linux,git,vscode,visualstudio" alt="Tech icons">
 </p>
 
+## Top languages
+
+<p align="center">
+  <img src="./assets/languages.svg" width="100%" alt="Top languages across my public repos">
+</p>
+
 ## Certifications
 
 - Cisco Networking Academy: CCNA Introduction to Networks (May 2026)
 - AWS Academy Graduate: Cloud Foundations
 - Red Hat Academy: Getting Started with Linux Fundamentals, RH104 (Aug 2026)
 
+## Pinned projects
+
+<!-- PINNED:START -->
+<!-- PINNED:END -->
+
 ## GitHub activity
+
+<p align="center">
+  <img src="./assets/calendar.svg" width="100%" alt="Contribution calendar for the last year">
+</p>
 
 <p align="center">
   <a href="https://leolim2006.github.io/leolim2006/play.html"><img src="./assets/space.svg" width="100%" alt="Spaceship shooting my contribution graph. Click to play."></a>
