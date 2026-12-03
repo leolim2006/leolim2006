@@ -186,51 +186,68 @@ def space():
     def level(c):
         return 0 if c == 0 else 1 if c < 3 else 2 if c < 6 else 3 if c < 10 else 4
 
-    targets = []
     base = ""
+    real = []
     for i, wk in enumerate(weeks):
         for j, c in enumerate(wk):
-            x, y = x0 + i * pitch, y0 + j * pitch
-            base += f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{colors[0]}"/>'
+            base += f'<rect x="{x0 + i * pitch}" y="{y0 + j * pitch}" width="{cell}" height="{cell}" rx="2" fill="{colors[0]}"/>'
             if c:
-                targets.append((i, j, level(c)))
-    targets.sort(key=lambda t: (t[0], -t[1]))
+                real.append((i, j, level(c), False))
 
+    # extra squares that spawn in during the loop, so the ship always has work
+    rnd = random.Random(42)
+    used = {(i, j) for i, j, _, _ in real}
+    spawned = []
+    while len(spawned) < 60:
+        i, j = rnd.randrange(len(weeks)), rnd.randrange(7)
+        if (i, j) not in used:
+            used.add((i, j))
+            spawned.append((i, j, rnd.choice([1, 2, 2, 3, 4]), True))
+
+    # real squares get shot first, left to right, then the spawned ones in a random order
+    real.sort(key=lambda t: (t[0], -t[1]))
+    targets = real[:40] + spawned
     n = len(targets)
-    dt = min(.7, 45 / max(n, 1))
-    start, end_pause = 1.0, 2.0
-    T = start + n * dt + end_pause if n else 10
+    dt, start, end_pause, warn = .38, .6, 1.2, 1.4
+    T = start + n * dt + end_pause
     css, live, shots = [], "", ""
 
-    # ship path
-    if n:
-        frames = ["0%{transform:translateX(0px)}"]
-        for k, (i, j, _) in enumerate(targets):
-            p = (start + k * dt) / T * 100
-            frames.append(f"{p:.3f}%{{transform:translateX({x0 + i * pitch + cell / 2 - 450:.1f}px)}}")
-        frames.append(f"{(start + n * dt) / T * 100:.3f}%{{transform:translateX({x0 + targets[-1][0] * pitch + cell / 2 - 450:.1f}px)}}")
-        frames.append("100%{transform:translateX(0px)}")
-    else:
-        frames = ["0%,100%{transform:translateX(-380px)}", "50%{transform:translateX(380px)}"]
-    css.append(f"@keyframes ship{{{''.join(frames)}}}.ship{{animation:ship {T:.2f}s ease-in-out infinite}}")
+    frames = ["0%{transform:translateX(0px)}"]
+    for k, (i, j, _, _) in enumerate(targets):
+        tx = f"transform:translateX({x0 + i * pitch + cell / 2 - 450:.1f}px)"
+        a, b = (start + k * dt - .15) / T * 100, (start + k * dt + .06) / T * 100
+        frames.append(f"{max(a, .1):.3f}%,{b:.3f}%{{{tx}}}")   # hold still while firing
+    frames.append("100%{transform:translateX(0px)}")
+    css.append(f"@keyframes ship{{{''.join(frames)}}}.ship{{animation:ship {T:.2f}s linear infinite}}")
 
-    fly = .22
-    for k, (i, j, lv) in enumerate(targets):
+    fly = .2
+    for k, (i, j, lv, is_new) in enumerate(targets):
         t = start + k * dt
         p0, p1 = t / T * 100, (t + fly) / T * 100
         p2 = min(p1 + .4 / T * 100, 99.9)
         cxp, cyp = x0 + i * pitch + cell / 2, y0 + j * pitch + cell / 2
         dy = ship_y - 14 - cyp
+        if is_new:
+            ps = max(t - warn - (k % 7) * .45, .05) / T * 100   # staggered spawn, several on screen at once
+            cell_kf = (f"0%,{ps:.3f}%{{opacity:0;transform:scale(0)}}{ps + .6 / T * 100:.3f}%{{opacity:1;transform:scale(1.25)}}"
+                       f"{ps + 1 / T * 100:.3f}%,{p1:.3f}%{{opacity:1;transform:scale(1);fill:{colors[lv]}}}"
+                       f"{p1 + .01:.3f}%{{fill:#fff;opacity:1}}{p2:.3f}%,100%{{opacity:0;transform:scale(0)}}")
+        else:
+            cell_kf = (f"0%,{p1:.3f}%{{opacity:1;fill:{colors[lv]}}}{p1 + .01:.3f}%{{opacity:1;fill:#fff}}"
+                       f"{p2:.3f}%,99.5%{{opacity:0}}100%{{opacity:1}}")
         css.append(f"@keyframes b{k}{{0%,{p0:.3f}%{{transform:translateY(0);opacity:0}}{p0 + .01:.3f}%{{opacity:1}}"
                    f"{p1:.3f}%{{transform:translateY(-{dy:.1f}px);opacity:1}}{p1 + .01:.3f}%,100%{{transform:translateY(-{dy:.1f}px);opacity:0}}}}"
                    f".b{k}{{animation:b{k} {T:.2f}s linear infinite}}"
-                   f"@keyframes c{k}{{0%,{p1:.3f}%{{opacity:1;fill:{colors[lv]}}}{p1 + .01:.3f}%{{opacity:1;fill:#fff}}{p2:.3f}%,99.5%{{opacity:0}}100%{{opacity:1}}}}"
-                   f".c{k}{{animation:c{k} {T:.2f}s linear infinite}}"
+                   f"@keyframes c{k}{{{cell_kf}}}"
+                   f".c{k}{{animation:c{k} {T:.2f}s linear infinite;transform-box:fill-box;transform-origin:center}}"
                    f"@keyframes x{k}{{0%,{p1:.3f}%{{transform:scale(0);opacity:0}}{p1 + .01:.3f}%{{transform:scale(.3);opacity:1}}{p2:.3f}%,100%{{transform:scale(1.6);opacity:0}}}}"
                    f".x{k}{{animation:x{k} {T:.2f}s ease-out infinite;transform-box:fill-box;transform-origin:center}}")
         live += f'<rect class="c{k}" x="{cxp - cell / 2}" y="{cyp - cell / 2}" width="{cell}" height="{cell}" rx="2" fill="{colors[lv]}"/>'
         live += f'<circle class="x{k}" cx="{cxp}" cy="{cyp}" r="9" fill="none" stroke="#fde047" stroke-width="2"/>'
         shots += f'<rect class="b{k}" x="{cxp - 1.5}" y="{ship_y - 22}" width="3" height="9" rx="1.5" fill="#67e8f9"/>'
+
+    # contribution data for the playable game page
+    json.dump({"weeks": weeks, "user": USER}, open(f"{OUT}/contrib.json", "w"))
 
     ship = f'''<g class="ship"><g transform="translate(450 {ship_y})">
 <path class="fire" d="M-5 14 L0 26 L5 14Z" fill="#f97316"/>
@@ -248,7 +265,7 @@ def space():
 <rect width="{W}" height="{H}" rx="18" fill="#0d1117"/>
 {stars_bg(30, 10, 890, 10, 240, 5)}
 {base}{live}{shots}{ship}
-<text x="{W - 20}" y="{H - 12}" fill="#484f58" font-size="10" text-anchor="end">{D["contributions"]} contributions in the last year</text>
+<text x="{W - 20}" y="{H - 12}" fill="#484f58" font-size="10" text-anchor="end">click to play</text>
 </svg>'''
     open(f"{OUT}/space.svg", "w").write(svg)
 
