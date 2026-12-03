@@ -1,4 +1,16 @@
-<h1 align="center">Hi, I'm Leo Lim</h1>
+<p align="center">
+  <img src="https://images.weserv.nl/?url=github.com/leolim2006.png&w=180&h=180&fit=cover&mask=circle" width="180" alt="Leo Lim">
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=34&pause=1200&color=38BDF8&center=true&vCenter=true&width=650&height=60&lines=HELLO%2C+WORLD.+I'M+LEO+LIM;IT+student+building+in+Penang;Open+to+internship%3A+Jan+to+May+2027" alt="Hello, world. I'm Leo Lim">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/followers/leolim2006?style=for-the-badge&label=Followers&color=0b1626&labelColor=070d18" alt="Followers">
+  <img src="https://img.shields.io/github/stars/leolim2006?style=for-the-badge&label=Stars&color=0b1626&labelColor=070d18&affiliations=OWNER" alt="Stars">
+  <img src="https://komarev.com/ghpvc/?username=leolim2006&style=for-the-badge&color=0b1626&label=Profile+views" alt="Profile views">
+</p>
 
 <p align="center">
   Diploma in Information Technology student at TAR UMT Penang.<br>
