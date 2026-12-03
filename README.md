@@ -1,15 +1,5 @@
 <p align="center">
-  <img src="https://images.weserv.nl/?url=github.com/leolim2006.png&w=180&h=180&fit=cover&mask=circle" width="180" alt="Leo Lim">
-</p>
-
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=34&pause=1200&color=38BDF8&center=true&vCenter=true&width=650&height=60&lines=HELLO%2C+WORLD.+I'M+LEO+LIM;IT+student+building+in+Penang;Open+to+internship%3A+Jan+to+May+2027" alt="Hello, world. I'm Leo Lim">
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/github/followers/leolim2006?style=for-the-badge&label=Followers&color=0b1626&labelColor=070d18" alt="Followers">
-  <img src="https://img.shields.io/github/stars/leolim2006?style=for-the-badge&label=Stars&color=0b1626&labelColor=070d18&affiliations=OWNER" alt="Stars">
-  <img src="https://komarev.com/ghpvc/?username=leolim2006&style=for-the-badge&color=0b1626&label=Profile+views" alt="Profile views">
+  <img src="./assets/hero.svg" width="100%" alt="Hello, world. I'm Leo Lim">
 </p>
 
 <p align="center">
@@ -72,15 +62,18 @@ A desktop app that watches for doomscrolling. It uses MediaPipe FaceMesh iris po
 - AWS Academy Graduate: Cloud Foundations
 - Red Hat Academy: Getting Started with Linux Fundamentals, RH104 (Aug 2026)
 
-## GitHub stats
+## GitHub activity
 
-<p>
-  <img height="165" src="https://github-readme-stats.vercel.app/api?username=leolim2006&show_icons=true&hide_border=true&count_private=true" alt="GitHub stats">
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=leolim2006&layout=compact&hide_border=true" alt="Top languages">
+<p align="center">
+  <img src="./assets/space.svg" width="100%" alt="Spaceship shooting my contribution graph">
 </p>
 
-<p>
-  <img src="https://streak-stats.demolab.com?user=leolim2006&hide_border=true" alt="GitHub streak">
+<p align="center">
+  <img src="./assets/signal.svg" width="100%" alt="Profile stats">
+</p>
+
+<p align="center">
+  <a href="https://github.com/leolim2006"><img src="./assets/github.svg" width="100%" alt="@leolim2006 on GitHub"></a>
 </p>
 
 ## Contact
