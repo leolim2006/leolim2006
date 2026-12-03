@@ -22,7 +22,12 @@ SANS = "font-family=\"'Segoe UI',Helvetica,Arial,sans-serif\""
 def fetch_data():
     query = """query($login:String!){user(login:$login){
       name avatarUrl followers{totalCount}
-      repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100){totalCount nodes{stargazerCount}}
+      repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount
+        nodes{name description url stargazerCount forkCount isFork isArchived
+          primaryLanguage{name color}
+          languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}
+      pinnedItems(first:4,types:REPOSITORY){nodes{... on Repository{name description url stargazerCount forkCount
+          primaryLanguage{name color}}}}
       contributionsCollection{contributionCalendar{totalContributions
         weeks{contributionDays{contributionCount date weekday}}}}}}"""
     body = json.dumps({"query": query, "variables": {"login": USER}}).encode()
@@ -35,7 +40,19 @@ def fetch_data():
     with urllib.request.urlopen(urllib.request.Request(
             u["avatarUrl"] + "&s=200", headers={"User-Agent": "profile-cards"}), timeout=30) as r:
         avatar = Image.open(io.BytesIO(r.read())).convert("RGB")
+    repos = u["repositories"]["nodes"]
+    langs = {}
+    for r in repos:
+        if r["isFork"] or r["name"] == USER:
+            continue
+        for e in r["languages"]["edges"]:
+            n = e["node"]["name"]
+            langs.setdefault(n, [0, e["node"]["color"] or "#8b949e"])[0] += e["size"]
+    pinned = u["pinnedItems"]["nodes"] or [r for r in repos if not r["isFork"] and r["name"] != USER][:4]
     return {
+        "langs": langs,
+        "pinned": pinned[:4],
+        "days": [d for w in cal["weeks"] for d in w["contributionDays"]],
         "repos": u["repositories"]["totalCount"],
         "stars": sum(n["stargazerCount"] for n in u["repositories"]["nodes"]),
         "followers": u["followers"]["totalCount"],
@@ -49,7 +66,17 @@ def fake_data():
     random.seed(1)
     weeks = [[random.choice([0] * 8 + [1, 2, 4, 9]) for _ in range(7)] for _ in range(53)]
     path = sys.argv[sys.argv.index("--offline") + 1]
-    return {"repos": 1, "stars": 0, "followers": 0, "contributions": sum(map(sum, weeks)),
+    start = date.today() - timedelta(days=52 * 7 + date.today().isoweekday() % 7)
+    days = [{"date": str(start + timedelta(days=i * 7 + j)), "weekday": j, "contributionCount": weeks[i][j]}
+            for i in range(53) for j in range(7) if start + timedelta(days=i * 7 + j) <= date.today()]
+    return {"langs": {"Python": [52000, "#3572A5"], "C#": [41000, "#178600"], "HTML": [12000, "#e34c26"],
+                      "PHP": [9000, "#4F5D95"], "JavaScript": [6000, "#f1e05a"], "CSS": [3000, "#563d7c"]},
+            "pinned": [{"name": "web-and-mobile-app-system-", "description": "assignment for dftgroup5y2s1 & a long text to see wrapping works fine", "url": "#",
+                        "stargazerCount": 1, "forkCount": 0, "primaryLanguage": {"name": "C#", "color": "#178600"}},
+                       {"name": "python-asign", "description": None, "url": "#", "stargazerCount": 1, "forkCount": 0,
+                        "primaryLanguage": {"name": "Python", "color": "#3572A5"}}],
+            "days": days,
+            "repos": 1, "stars": 0, "followers": 0, "contributions": sum(map(sum, weeks)),
             "weeks": weeks, "avatar": Image.open(path).convert("RGB")}
 
 
@@ -316,5 +343,208 @@ def socials():
         open(f"{OUT}/{name}.svg", "w").write(svg)
 
 
-hero(); space(); socials()
+def esc(t):
+    return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def wrap(text, width, lines):
+    words, out, cur = (text or "").split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > width:
+            out.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    out.append(cur)
+    out = [l for l in out if l]
+    if len(out) > lines:
+        out = out[:lines]
+        out[-1] = out[-1][:width - 1].rstrip() + "…"
+    return out
+
+
+# ---------- 4. contribution calendar ----------
+def calendar():
+    days = D["days"]
+    W, H = 900, 300
+    pitch, cell, x0, y0 = 15, 11, 58, 78
+    colors = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
+
+    def level(c):
+        return 0 if c == 0 else 1 if c < 3 else 2 if c < 6 else 3 if c < 10 else 4
+
+    # streaks and best day
+    counts = [d["contributionCount"] for d in days]
+    longest = cur = 0
+    for c in counts:
+        cur = cur + 1 if c else 0
+        longest = max(longest, cur)
+    current = 0
+    for c in reversed(counts[:-1] if counts and counts[-1] == 0 else counts):
+        if not c:
+            break
+        current += 1
+    best = max(days, key=lambda d: d["contributionCount"]) if days else None
+    best_txt = f'{best["contributionCount"]} on {date.fromisoformat(best["date"]).strftime("%d %b")}' if best and best["contributionCount"] else "none yet"
+
+    cells, glows, months, last_month = "", "", "", None
+    first = date.fromisoformat(days[0]["date"])
+    for d in days:
+        dt = date.fromisoformat(d["date"])
+        col = ((dt - first).days + days[0]["weekday"]) // 7
+        row = d["weekday"]
+        x, y = x0 + col * pitch, y0 + row * pitch
+        lv = level(d["contributionCount"])
+        delay = col * .03 + row * .015
+        cells += (f'<rect class="cl" style="animation-delay:{delay:.2f}s" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{colors[lv]}">'
+                  f'<title>{d["contributionCount"]} contributions on {dt.strftime("%d %b %Y")}</title></rect>')
+        if lv:
+            glows += f'<rect class="gl" style="animation-delay:{(col * .11) % 3:.2f}s" x="{x - 2}" y="{y - 2}" width="{cell + 4}" height="{cell + 4}" rx="4" fill="{colors[lv]}"/>'
+        if row == 0 and dt.month != last_month and dt.day <= 7:
+            months += f'<text x="{x}" y="{y0 - 10}" fill="#8b949e" font-size="11">{dt.strftime("%b")}</text>'
+            last_month = dt.month
+    ncols = ((date.fromisoformat(days[-1]["date"]) - first).days + days[0]["weekday"]) // 7 + 1
+    grid_w = ncols * pitch
+
+    chips = [("CURRENT STREAK", f"{current} day{'s' if current != 1 else ''}"), ("LONGEST STREAK", f"{longest} day{'s' if longest != 1 else ''}"), ("BEST DAY", best_txt)]
+    chip_svg = ""
+    for k, (lab, val) in enumerate(chips):
+        x = x0 + k * 200
+        chip_svg += (f'<g class="up" style="animation-delay:{1.4 + k * .15:.2f}s"><rect x="{x}" y="215" width="185" height="56" rx="12" fill="#0b1220" stroke="#1e3a5f"/>'
+                     f'<text x="{x + 16}" y="236" fill="#7d8590" font-size="10" letter-spacing="1.5">{lab}</text>'
+                     f'<text x="{x + 16}" y="259" fill="#39d353" font-size="17" font-weight="800">{esc(val)}</text></g>')
+    legend = "".join(f'<rect x="{W - 150 + i * 15}" y="236" width="11" height="11" rx="2.5" fill="{c}"/>' for i, c in enumerate(colors))
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {SANS}>
+<style>
+.cl{{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards}}
+@keyframes pop{{from{{opacity:0;transform:scale(0)}}to{{opacity:1;transform:scale(1)}}}}
+.gl{{opacity:0;filter:url(#blur);animation:gl 3s ease-in-out infinite}}
+@keyframes gl{{0%,100%{{opacity:0}}50%{{opacity:.85}}}}
+.beam{{animation:beam 6s linear infinite;animation-delay:1.6s;opacity:0}}
+@keyframes beam{{0%{{transform:translateX(0);opacity:0}}5%{{opacity:1}}90%{{opacity:1}}100%{{transform:translateX({grid_w}px);opacity:0}}}}
+.up{{opacity:0;animation:up .6s ease-out forwards}}
+@keyframes up{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:none}}}}
+.tt{{animation:tt 4s ease-in-out infinite}}
+@keyframes tt{{50%{{fill:#39d353}}}}
+</style>
+<defs>
+<filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#39d353" stop-opacity="0"/><stop offset=".5" stop-color="#39d353" stop-opacity=".28"/><stop offset="1" stop-color="#39d353" stop-opacity="0"/></linearGradient>
+<clipPath id="gc"><rect x="{x0 - 4}" y="{y0 - 4}" width="{grid_w + 8}" height="{7 * pitch + 8}"/></clipPath>
+</defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20" fill="#0a0f1a" stroke="#1e3a8a"/>
+<text x="{x0}" y="40" fill="#f3f4f6" font-size="20" font-weight="800"><tspan class="tt" fill="#e6edf3">{D["contributions"]}</tspan> contributions in the last year</text>
+{months}
+<text x="20" y="{y0 + 1 * pitch + 9}" fill="#8b949e" font-size="10">Mon</text>
+<text x="20" y="{y0 + 3 * pitch + 9}" fill="#8b949e" font-size="10">Wed</text>
+<text x="20" y="{y0 + 5 * pitch + 9}" fill="#8b949e" font-size="10">Fri</text>
+{glows}{cells}
+<g clip-path="url(#gc)"><rect class="beam" x="{x0 - 60}" y="{y0 - 4}" width="60" height="{7 * pitch + 8}" fill="url(#bm)"/></g>
+{chip_svg}
+<text x="{W - 185}" y="246" fill="#8b949e" font-size="10">Less</text>{legend}<text x="{W - 72}" y="246" fill="#8b949e" font-size="10">More</text>
+</svg>'''
+    open(f"{OUT}/calendar.svg", "w").write(svg)
+
+
+# ---------- 5. top languages ----------
+def languages():
+    items = sorted(D["langs"].items(), key=lambda kv: -kv[1][0])[:6]
+    total = sum(v[0] for _, v in items) or 1
+    W = 900
+    rows = (len(items) + 1) // 2
+    H = 120 + rows * 46
+    bar_w, x = W - 100, 50
+    seg, lst = "", ""
+    for k, (name, (size, col)) in enumerate(items):
+        w = bar_w * size / total
+        seg += f'<rect class="sg" style="animation-delay:{.2 + k * .15:.2f}s" x="{x:.1f}" y="70" width="{max(w - 2, 1):.1f}" height="12" rx="3" fill="{col}"/>'
+        x += w
+        pct = size / total * 100
+        cx, cy = 50 + (k % 2) * 420, 120 + (k // 2) * 46
+        lst += (f'<g class="up" style="animation-delay:{.5 + k * .1:.2f}s">'
+                f'<circle class="dt" style="animation-delay:{k * .3:.1f}s" cx="{cx + 6}" cy="{cy}" r="6" fill="{col}"/>'
+                f'<text x="{cx + 22}" y="{cy + 5}" fill="#e6edf3" font-size="14" font-weight="700">{esc(name)}</text>'
+                f'<text x="{cx + 360}" y="{cy + 5}" fill="#9ca3af" font-size="13" text-anchor="end">{pct:.1f}%</text>'
+                f'<rect x="{cx + 22}" y="{cy + 13}" width="338" height="4" rx="2" fill="#1f2937"/>'
+                f'<rect class="br" style="animation-delay:{.7 + k * .1:.2f}s" x="{cx + 22}" y="{cy + 13}" width="{338 * size / items[0][1][0]:.1f}" height="4" rx="2" fill="{col}"/></g>')
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {SANS}>
+<style>
+.sg,.br{{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:gr 1s cubic-bezier(.2,.8,.2,1) forwards}}
+@keyframes gr{{to{{transform:scaleX(1)}}}}
+.up{{opacity:0;animation:up .6s ease-out forwards}}
+@keyframes up{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:none}}}}
+.dt{{transform-box:fill-box;transform-origin:center;animation:dt 2.4s ease-in-out infinite}}
+@keyframes dt{{50%{{transform:scale(1.35)}}}}
+.o1{{animation:o1 12s ease-in-out infinite}}@keyframes o1{{50%{{transform:translate(260px,20px)}}}}
+.sh{{animation:sh 4s linear infinite;animation-delay:1.5s}}@keyframes sh{{from{{transform:translateX(-100px)}}to{{transform:translateX({W}px)}}}}
+</style>
+<defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+<linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cc"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20"/></clipPath>
+<clipPath id="bc"><rect x="50" y="70" width="{bar_w}" height="12" rx="3"/></clipPath></defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20" fill="#0a0f1a" stroke="#1e3a8a"/>
+<g clip-path="url(#cc)"><ellipse class="o1" cx="200" cy="30" rx="180" ry="60" fill="#7c3aed" opacity=".25" filter="url(#bl)"/></g>
+<text x="50" y="46" fill="#f3f4f6" font-size="20" font-weight="800">Top languages</text>
+<text x="{W - 50}" y="46" fill="#7d8590" font-size="11" text-anchor="end">across my public repos</text>
+{seg}
+<g clip-path="url(#bc)"><rect class="sh" x="0" y="70" width="60" height="12" fill="url(#sw)" opacity=".5"/></g>
+{lst}
+</svg>'''
+    open(f"{OUT}/languages.svg", "w").write(svg)
+
+
+# ---------- 6. pinned project cards + README section ----------
+def pinned():
+    links = []
+    for k, r in enumerate(D["pinned"]):
+        W, H = 440, 160
+        lang = r.get("primaryLanguage") or {}
+        col = lang.get("color") or "#8b949e"
+        desc = wrap(r.get("description") or "No description yet.", 52, 2)
+        desc_svg = "".join(f'<text x="24" y="{82 + i * 20}" fill="#9ca3af" font-size="13">{esc(l)}</text>' for i, l in enumerate(desc))
+        svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {SANS}>
+<style>
+.glow{{animation:glow 9s ease-in-out infinite;animation-delay:-{k * 3}s}}@keyframes glow{{50%{{transform:translate(220px,30px)}}}}
+.sh{{animation:sh 4s linear infinite;animation-delay:{k * .8:.1f}s}}@keyframes sh{{from{{transform:translateX(-140px)}}to{{transform:translateX({W + 60}px)}}}}
+.ar{{animation:ar 1.6s ease-in-out infinite}}@keyframes ar{{50%{{transform:translate(3px,-3px);opacity:.5}}}}
+.bd{{stroke-dasharray:120 1200;animation:bd 6s linear infinite;animation-delay:-{k * 2}s}}@keyframes bd{{to{{stroke-dashoffset:-1320}}}}
+.up{{opacity:0;animation:up .6s ease-out forwards}}@keyframes up{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:none}}}}
+</style>
+<defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+<linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cc"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18"/></clipPath></defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="#0a0f1a" stroke="#1e3a8a"/>
+<rect class="bd" x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="none" stroke="{col}" stroke-width="2"/>
+<g clip-path="url(#cc)">
+<ellipse class="glow" cx="80" cy="40" rx="120" ry="50" fill="{col}" opacity=".3" filter="url(#bl)"/>
+<rect class="sh" x="0" y="0" width="90" height="{H}" fill="url(#sg)" transform="skewX(-20)"/>
+</g>
+<g class="up" style="animation-delay:{k * .15:.2f}s">
+<path d="M24 34h14v18H24z M27 34v18" fill="none" stroke="#7d8590" stroke-width="1.6"/>
+<text x="48" y="49" fill="#58a6ff" font-size="17" font-weight="800">{esc(r["name"])}</text>
+{desc_svg}
+<circle cx="30" cy="134" r="6" fill="{col}"/>
+<text x="42" y="139" fill="#9ca3af" font-size="12">{esc(lang.get("name") or "")}</text>
+<text x="160" y="139" fill="#9ca3af" font-size="12">★ {r.get("stargazerCount", 0)}</text>
+<text x="210" y="139" fill="#9ca3af" font-size="12">⑂ {r.get("forkCount", 0)}</text>
+</g>
+<g class="ar"><path d="M398 40 L410 28 M402 28 H410 V36" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/></g>
+</svg>'''
+        open(f"{OUT}/pin-{k + 1}.svg", "w").write(svg)
+        links.append(f'  <a href="{esc(r["url"])}"><img src="./assets/pin-{k + 1}.svg" width="49%" alt="{esc(r["name"])}"></a>')
+    for k in range(len(D["pinned"]), 4):          # clear cards for unpinned slots
+        if os.path.exists(f"{OUT}/pin-{k + 1}.svg"):
+            os.remove(f"{OUT}/pin-{k + 1}.svg")
+    # rewrite the pinned section of the README so links follow your GitHub pins
+    if os.path.exists("README.md"):
+        md = open("README.md").read()
+        a, b = "<!-- PINNED:START -->", "<!-- PINNED:END -->"
+        if a in md and b in md:
+            block = f'{a}\n<p align="center">\n' + "\n".join(links) + f'\n</p>\n{b}'
+            md = md[:md.index(a)] + block + md[md.index(b) + len(b):]
+            open("README.md", "w").write(md)
+
+
+hero(); space(); socials(); calendar(); languages(); pinned()
 print("cards written to", OUT)
