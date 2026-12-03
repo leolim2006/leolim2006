@@ -153,7 +153,7 @@ def hero():
 <text x="34" y="266" fill="url(#dot)" stroke="#c9d1d9" stroke-width="1.2" font-size="72" font-weight="bold" letter-spacing="2">L1M</text>
 </g>
 <text x="36" y="320" fill="#e6edf3" font-size="15" font-weight="bold">Building in public<tspan class="cur" fill="#38bdf8">_</tspan></text>
-<text x="36" y="344" fill="#8b949e" font-size="12">George Town, Penang</text>
+<text x="36" y="344" fill="#8b949e" font-size="12">Malaysia</text>
 </g>
 <circle cx="{cx}" cy="{cy}" r="{R + 70}" fill="url(#glow)"/>
 {stars_bg(45, 470, 880, 60, 380, 3)}
