@@ -39,5 +39,5 @@ I like building things I can use myself. Most of my projects are Python desktop 
 <p align="center">
   <a href="https://github.com/leolim2006"><img src="./assets/social-github.svg" width="32%" alt="GitHub @leolim2006"></a>
   <a href="https://www.linkedin.com/in/leo-lim-4250521a6"><img src="./assets/social-linkedin.svg" width="32%" alt="LinkedIn Leo Lim"></a>
-  <img src="./assets/social-discord.svg" width="32%" alt="Discord leolim2006">
+  <a href="https://discord.com/users/879620196162236457"><img src="./assets/social-discord.svg" width="32%" alt="Discord leolim2006"></a>
 </p>
