@@ -201,13 +201,17 @@ def hero():
   <g class="scan"><rect x="{cx - R}" y="{cy - 20}" width="{2 * R}" height="40" fill="url(#beam)"/></g>
 </g>
 </g>
-<g class="back" filter="url(#bloom)">
-<circle cx="{cx}" cy="{cy}" r="{R}" fill="#081424" stroke="#22d3ee" stroke-opacity=".8" stroke-width="2"/>
-<circle cx="{cx}" cy="{cy}" r="{R - 14}" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text x="{cx}" y="{cy - 8}" fill="url(#dot)" stroke="#67e8f9" stroke-width="1" font-size="62" font-weight="bold" text-anchor="middle">L30</text>
-<text x="{cx}" y="{cy + 52}" fill="url(#dot)" stroke="#67e8f9" stroke-width="1" font-size="62" font-weight="bold" text-anchor="middle">L1M</text>
-<text x="{cx}" y="{cy + 86}" fill="#67e8f9" font-size="11" letter-spacing="3" text-anchor="middle">{USER.upper()}</text>
-<g clip-path="url(#gc)"><g class="lines"><rect x="{cx - R}" y="{cy - R - 4}" width="{2 * R}" height="{2 * R + 8}" fill="url(#sl)"/></g></g>
+<g class="back">
+<g transform="translate({2 * cx} 0) scale(-1 1)">
+<circle cx="{cx}" cy="{cy}" r="{R}" fill="#081424" stroke="#164e63" stroke-opacity=".6"/>
+<g clip-path="url(#gc)">
+  <g filter="url(#bloom)"><use href="#holo"/></g>
+  <use class="g1" href="#holo" filter="url(#cy)"/>
+  <use class="g2" href="#holo" filter="url(#mg)"/>
+  <g class="lines"><rect x="{cx - R}" y="{cy - R - 4}" width="{2 * R}" height="{2 * R + 8}" fill="url(#sl)"/></g>
+  <g class="scan"><rect x="{cx - R}" y="{cy - 20}" width="{2 * R}" height="40" fill="url(#beam)"/></g>
+</g>
+</g>
 </g>
 </g>
 <circle cx="{cx}" cy="{cy}" r="{R + 16}" fill="none" stroke="#1e3a5f"/>
