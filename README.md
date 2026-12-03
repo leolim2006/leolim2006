@@ -2,10 +2,6 @@
   <img src="./assets/hero.svg" width="100%" alt="Hello, world. I'm Leo Lim">
 </p>
 
-<p align="center">
-  <a href="https://www.linkedin.com/in/leo-lim-4250521a6"><img src="https://img.shields.io/badge/LinkedIn-Leo%20Lim-0A66C2?style=flat&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
-</p>
-
 ## About me
 
 I like building things I can use myself. Most of my projects are Python desktop apps, web systems with a real database behind them, and small tools for my own day, like using my phone as a game controller or as a slide remote. I've also been working with AWS lately: load balancers, auto scaling and RDS.
@@ -38,10 +34,10 @@ I like building things I can use myself. Most of my projects are Python desktop 
   <sub><a href="https://leolim2006.github.io/leolim2006/play.html">Click the spaceship to play</a></sub>
 </p>
 
-<p align="center">
-  <img src="./assets/signal.svg" width="100%" alt="Profile stats">
-</p>
+## Find me
 
 <p align="center">
-  <a href="https://github.com/leolim2006"><img src="./assets/github.svg" width="100%" alt="@leolim2006 on GitHub"></a>
+  <a href="https://github.com/leolim2006"><img src="./assets/social-github.svg" width="32%" alt="GitHub @leolim2006"></a>
+  <a href="https://www.linkedin.com/in/leo-lim-4250521a6"><img src="./assets/social-linkedin.svg" width="32%" alt="LinkedIn Leo Lim"></a>
+  <img src="./assets/social-discord.svg" width="32%" alt="Discord leolim2006">
 </p>
