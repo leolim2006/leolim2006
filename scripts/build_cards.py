@@ -144,6 +144,10 @@ def hero():
 .r1{{transform-origin:{cx}px {cy}px;animation:rot 26s linear infinite}}
 .r2{{transform-origin:{cx}px {cy}px;animation:rot 44s linear infinite reverse}}
 @keyframes rot{{to{{transform:rotate(360deg)}}}}
+.coin{{transform-origin:{cx}px {cy}px;animation:coin 10s ease-in-out infinite}}
+@keyframes coin{{0%,55%{{transform:translateY(0) scaleX(1)}}60%{{transform:translateY(-22px) scaleX(0)}}65%{{transform:translateY(-10px) scaleX(1)}}68%,85%{{transform:translateY(0) scaleX(1)}}90%{{transform:translateY(-22px) scaleX(0)}}95%,100%{{transform:translateY(0) scaleX(1)}}}}
+.front{{animation:fr 10s steps(1) infinite}}@keyframes fr{{0%{{opacity:1}}60%{{opacity:0}}90%{{opacity:1}}}}
+.back{{opacity:0;animation:bk 10s steps(1) infinite}}@keyframes bk{{0%{{opacity:0}}60%{{opacity:1}}90%{{opacity:0}}}}
 .ping{{transform-origin:{cx}px {cy}px;animation:ping 4s ease-out infinite}}
 @keyframes ping{{from{{transform:scale(.6);opacity:.6}}to{{transform:scale(1.35);opacity:0}}}}
 .cur{{animation:bl 1s steps(1) infinite}}@keyframes bl{{50%{{opacity:0}}}}
@@ -185,14 +189,26 @@ def hero():
 </g>
 <circle cx="{cx}" cy="{cy}" r="{R + 70}" fill="url(#glow)"/>
 {stars_bg(45, 470, 880, 60, 380, 3)}
-<circle cx="{cx}" cy="{cy}" r="{R}" fill="#081424" stroke="#164e63" stroke-opacity=".6"/>
 <circle class="ping" cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="#22d3ee" stroke-width="1"/>
+<g class="coin">
+<g class="front">
+<circle cx="{cx}" cy="{cy}" r="{R}" fill="#081424" stroke="#164e63" stroke-opacity=".6"/>
 <g clip-path="url(#gc)">
   <g filter="url(#bloom)"><use href="#holo"/></g>
   <use class="g1" href="#holo" filter="url(#cy)"/>
   <use class="g2" href="#holo" filter="url(#mg)"/>
   <g class="lines"><rect x="{cx - R}" y="{cy - R - 4}" width="{2 * R}" height="{2 * R + 8}" fill="url(#sl)"/></g>
   <g class="scan"><rect x="{cx - R}" y="{cy - 20}" width="{2 * R}" height="40" fill="url(#beam)"/></g>
+</g>
+</g>
+<g class="back" filter="url(#bloom)">
+<circle cx="{cx}" cy="{cy}" r="{R}" fill="#081424" stroke="#22d3ee" stroke-opacity=".8" stroke-width="2"/>
+<circle cx="{cx}" cy="{cy}" r="{R - 14}" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text x="{cx}" y="{cy - 8}" fill="url(#dot)" stroke="#67e8f9" stroke-width="1" font-size="62" font-weight="bold" text-anchor="middle">L30</text>
+<text x="{cx}" y="{cy + 52}" fill="url(#dot)" stroke="#67e8f9" stroke-width="1" font-size="62" font-weight="bold" text-anchor="middle">L1M</text>
+<text x="{cx}" y="{cy + 86}" fill="#67e8f9" font-size="11" letter-spacing="3" text-anchor="middle">{USER.upper()}</text>
+<g clip-path="url(#gc)"><g class="lines"><rect x="{cx - R}" y="{cy - R - 4}" width="{2 * R}" height="{2 * R + 8}" fill="url(#sl)"/></g></g>
+</g>
 </g>
 <circle cx="{cx}" cy="{cy}" r="{R + 16}" fill="none" stroke="#1e3a5f"/>
 <g class="r1"><circle cx="{cx}" cy="{cy}" r="{R + 26}" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="90 40 20 300" opacity=".8"/></g>
