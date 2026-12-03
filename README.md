@@ -60,6 +60,8 @@ I like building things I can use myself. Most of my projects are Python desktop 
   <a href="https://spotify-github-profile.kittinanx.com/api/view?uid=213fksosklcfik2z4jotreazq&redirect=true">
     <img src="https://spotify-github-profile.kittinanx.com/api/view?uid=213fksosklcfik2z4jotreazq&cover_image=true&theme=spotify-embed&show_offline=false&background_color=121212&interchange=true&profanity=true&hide_remaster=false&bar_color=53b14f&bar_color_cover=true&mode=dark" alt="Spotify now playing">
   </a>
+  <br>
+  <img src="./assets/visualizer.svg" width="100%" alt="Music visualizer">
 </p>
 
 ## Find me
