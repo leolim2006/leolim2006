@@ -35,6 +35,11 @@ I like building things I can use myself. Most of my projects are Python desktop 
 ## Pinned projects
 
 <!-- PINNED:START -->
+<p align="center">
+  <a href="https://github.com/leolim2006/web-and-mobile-app-system-"><img src="./assets/pin-1.svg" width="49%" alt="web-and-mobile-app-system-"></a>
+  <a href="https://github.com/leolim2006/python-asign"><img src="./assets/pin-2.svg" width="49%" alt="python-asign"></a>
+  <a href="https://github.com/leolim2006/web-and-mobile-"><img src="./assets/pin-3.svg" width="49%" alt="web-and-mobile-"></a>
+</p>
 <!-- PINNED:END -->
 
 ## GitHub activity
