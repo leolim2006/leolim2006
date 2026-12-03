@@ -81,6 +81,7 @@ def fake_data():
 
 
 D = fake_data() if OFFLINE else fetch_data()
+D["avatar"].save(f"{OUT}/avatar.png")   # used by the 3D hologram page
 
 
 def stars_bg(n, x0, x1, y0, y1, seed):
