@@ -54,6 +54,14 @@ I like building things I can use myself. Most of my projects are Python desktop 
   <sub><a href="https://leolim2006.github.io/leolim2006/play.html">Click the spaceship to play</a></sub>
 </p>
 
+## Now playing
+
+<p align="center">
+  <a href="https://spotify-github-profile.kittinanx.com/api/view?uid=213fksosklcfik2z4jotreazq&redirect=true">
+    <img src="https://spotify-github-profile.kittinanx.com/api/view?uid=213fksosklcfik2z4jotreazq&cover_image=true&theme=spotify-embed&show_offline=false&background_color=121212&interchange=true&profanity=true&hide_remaster=false&bar_color=53b14f&bar_color_cover=true&mode=dark" alt="Spotify now playing">
+  </a>
+</p>
+
 ## Find me
 
 <p align="center">
