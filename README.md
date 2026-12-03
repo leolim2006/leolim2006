@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg" width="100%" alt="Hello, world. I'm Leo Lim">
+  <a href="https://leolim2006.github.io/leolim2006/holo.html"><img src="./assets/hero.svg" width="100%" alt="Hello, world. I'm Leo Lim. Click for the 3D hologram coin."></a>
 </p>
 
 ## About me

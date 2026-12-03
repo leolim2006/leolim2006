@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L30 L1M · hologram</title>
+<title>leolim2006 · hologram</title>
 <style>
   html, body { margin: 0; height: 100%; background: #03060d; overflow: hidden;
     font-family: 'Courier New', Consolas, monospace; color: #67e8f9; }
@@ -73,8 +73,11 @@ function rim() {
 
 function build(avatar) {
   pts = [];
-  if (avatar) sampleDisc(avatar, 72, -THICK, false, [140, 210, 255], .1);
-  sampleDisc(backFace(), 72, THICK, true, [120, 220, 255], .5);
+  // front: the photo; back: the same photo, which reads mirrored once the coin turns over, like a real coin
+  if (avatar) {
+    sampleDisc(avatar, 72, -THICK, false, [140, 210, 255], .1);
+    sampleDisc(avatar, 72, THICK, false, [140, 210, 255], .1);
+  }
   rim();
 }
 
