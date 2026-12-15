@@ -36,10 +36,10 @@ I like building things I can use myself. Most of my projects are Python desktop 
 
 <!-- PINNED:START -->
 <p align="center">
-  <a href="https://github.com/leolim2006/Cloud-Attendance-Web-Assignment"><img src="./assets/pin-1.svg?v=5839a934" width="49%" alt="Cloud-Attendance-Web-Assignment"></a>
-  <a href="https://github.com/leolim2006/HOSPITAL-RESERVATION-APPLICATION"><img src="./assets/pin-2.svg?v=4bfc3e6a" width="49%" alt="HOSPITAL-RESERVATION-APPLICATION"></a>
-  <a href="https://github.com/leolim2006/SPORTFACILITYHUB"><img src="./assets/pin-3.svg?v=df413da4" width="49%" alt="SPORTFACILITYHUB"></a>
-  <a href="https://github.com/leolim2006/web-and-mobile-app-system-"><img src="./assets/pin-4.svg?v=08c7a219" width="49%" alt="web-and-mobile-app-system-"></a>
+  <a href="https://github.com/leolim2006/Cloud-Attendance-Web-Assignment"><img src="./assets/pin-1-5839a934.svg" width="49%" alt="Cloud-Attendance-Web-Assignment"></a>
+  <a href="https://github.com/leolim2006/HOSPITAL-RESERVATION-APPLICATION"><img src="./assets/pin-2-4bfc3e6a.svg" width="49%" alt="HOSPITAL-RESERVATION-APPLICATION"></a>
+  <a href="https://github.com/leolim2006/SPORTFACILITYHUB"><img src="./assets/pin-3-df413da4.svg" width="49%" alt="SPORTFACILITYHUB"></a>
+  <a href="https://github.com/leolim2006/web-and-mobile-app-system-"><img src="./assets/pin-4-08c7a219.svg" width="49%" alt="web-and-mobile-app-system-"></a>
 </p>
 <!-- PINNED:END -->
 
