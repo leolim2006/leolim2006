@@ -36,10 +36,10 @@ I like building things I can use myself. Most of my projects are Python desktop 
 
 <!-- PINNED:START -->
 <p align="center">
-  <a href="https://github.com/leolim2006/leolim.github.io"><img src="./assets/pin-1.svg" width="49%" alt="leolim.github.io"></a>
-  <a href="https://github.com/leolim2006/web-and-mobile-app-system-"><img src="./assets/pin-2.svg" width="49%" alt="web-and-mobile-app-system-"></a>
-  <a href="https://github.com/leolim2006/SPORTFACILITYHUB"><img src="./assets/pin-3.svg" width="49%" alt="SPORTFACILITYHUB"></a>
-  <a href="https://github.com/leolim2006/web-and-mobile-"><img src="./assets/pin-4.svg" width="49%" alt="web-and-mobile-"></a>
+  <a href="https://github.com/leolim2006/Cloud-Attendance-Web-Assignment"><img src="./assets/pin-1.svg" width="49%" alt="Cloud-Attendance-Web-Assignment"></a>
+  <a href="https://github.com/leolim2006/HOSPITAL-RESERVATION-APPLICATION"><img src="./assets/pin-2.svg" width="49%" alt="HOSPITAL-RESERVATION-APPLICATION"></a>
+  <a href="https://github.com/leolim2006/leolim.github.io"><img src="./assets/pin-3.svg" width="49%" alt="leolim.github.io"></a>
+  <a href="https://github.com/leolim2006/web-and-mobile-app-system-"><img src="./assets/pin-4.svg" width="49%" alt="web-and-mobile-app-system-"></a>
 </p>
 <!-- PINNED:END -->
 
