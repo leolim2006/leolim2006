@@ -517,7 +517,7 @@ def languages():
 
 # ---------- 6. pinned project cards + README section ----------
 def pinned():
-    links = []
+    links, keep = [], set()
     for k, r in enumerate(D["pinned"]):
         W, H = 440, 160
         lang = r.get("primaryLanguage") or {}
@@ -552,13 +552,15 @@ def pinned():
 </g>
 <g class="ar"><path d="M398 40 L410 28 M402 28 H410 V36" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/></g>
 </svg>'''
-        open(f"{OUT}/pin-{k + 1}.svg", "w").write(svg)
-        # version tag from the card's content: a changed card gets a new link, so GitHub's image cache can't show the old one
+        # file name carries a hash of the card, so a changed card gets a brand-new URL and GitHub's image cache can't show the old one
         ver = hashlib.sha1(svg.encode()).hexdigest()[:8]
-        links.append(f'  <a href="{esc(r["url"])}"><img src="./assets/pin-{k + 1}.svg?v={ver}" width="49%" alt="{esc(r["name"])}"></a>')
-    for k in range(len(D["pinned"]), 4):          # clear cards for unpinned slots
-        if os.path.exists(f"{OUT}/pin-{k + 1}.svg"):
-            os.remove(f"{OUT}/pin-{k + 1}.svg")
+        name = f"pin-{k + 1}-{ver}.svg"
+        keep.add(name)
+        open(f"{OUT}/{name}", "w").write(svg)
+        links.append(f'  <a href="{esc(r["url"])}"><img src="./assets/{name}" width="49%" alt="{esc(r["name"])}"></a>')
+    for f in os.listdir(OUT):                     # drop old card files nobody links to any more
+        if f.startswith("pin-") and f.endswith(".svg") and f not in keep:
+            os.remove(f"{OUT}/{f}")
     # rewrite the pinned section of the README so links follow your GitHub pins
     if os.path.exists("README.md"):
         md = open("README.md").read()
