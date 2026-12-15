@@ -6,7 +6,7 @@ GitHub Actions runs this every day, so the stats and profile picture stay curren
 Local test without internet:
     python scripts/build_cards.py leolim2006 --offline path/to/avatar.png
 """
-import io, json, math, os, random, sys, urllib.request
+import hashlib, io, json, math, os, random, sys, urllib.request
 from datetime import date, timedelta
 from PIL import Image
 
@@ -553,7 +553,9 @@ def pinned():
 <g class="ar"><path d="M398 40 L410 28 M402 28 H410 V36" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/></g>
 </svg>'''
         open(f"{OUT}/pin-{k + 1}.svg", "w").write(svg)
-        links.append(f'  <a href="{esc(r["url"])}"><img src="./assets/pin-{k + 1}.svg" width="49%" alt="{esc(r["name"])}"></a>')
+        # version tag from the card's content: a changed card gets a new link, so GitHub's image cache can't show the old one
+        ver = hashlib.sha1(svg.encode()).hexdigest()[:8]
+        links.append(f'  <a href="{esc(r["url"])}"><img src="./assets/pin-{k + 1}.svg?v={ver}" width="49%" alt="{esc(r["name"])}"></a>')
     for k in range(len(D["pinned"]), 4):          # clear cards for unpinned slots
         if os.path.exists(f"{OUT}/pin-{k + 1}.svg"):
             os.remove(f"{OUT}/pin-{k + 1}.svg")
